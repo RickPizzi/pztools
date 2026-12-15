@@ -1222,28 +1222,44 @@ update_backup_status()
 	echo "update backup_history set end_time = '$(date +%Y-%m-%d\ %T)' where uuid = '$backup_id';" | dbquery $DB
 	[ $status -ne 0 ] && return
 	case_insens=$(mysql_variable lower_case_table_names)
+	if [ "$uploader" = "" ]
+	then
+		case "$tool" in
+			'mariaunpacked')
+				cbs=$(du -bs $tt | cut -f 1)
+				;;
+			'mydumper')
+				cbs=$(du -b $tt | cut -f 1)
+				;;
+			*)
+				cbs=$(stat -c %s $tt/$fn)
+				;;
+		esac
+	else
+		cbs=0
+	fi
 	case "$tool" in
 		'mariaunpacked')
-			echo "update backup_history set case_insensitive = $case_insens, backup_size = $(du -bs $tt | cut -f 1) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set case_insensitive = $case_insens, backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 		'mariabackup'| 'xtrabackup' )
-			echo "update backup_history set last_lsn = $lsn, case_insensitive = $case_insens, backup_size = $(stat -c %s $tt/$fn) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set last_lsn = $lsn, case_insensitive = $case_insens, backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			pit_xid
 			;;
 		'zsnapshot')
-			echo "update backup_history set backup_size = $(stat -c %s $tt/$fn) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 		'mysqldump')
-			echo "update backup_history set backup_size = $(stat -c %s $tt/$fn) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 		'smartdump')
-			echo "update backup_history set backup_size = $(stat -c %s $tt/$fn) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 		'mydumper')
-			echo "update backup_history set backup_size = $(du -b $tt | cut -f 1) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 		'binlogs')
-			echo "update backup_history set backup_size = $(stat -c %s $tt/$fn) where uuid = '$backup_id';" | dbquery $DB
+			echo "update backup_history set backup_size = $cbs where uuid = '$backup_id';" | dbquery $DB
 			;;
 	esac
 	case $level in
