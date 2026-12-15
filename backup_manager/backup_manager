@@ -1236,7 +1236,7 @@ update_backup_status()
 				;;
 		esac
 	else
-		cbs=0
+		cbs=NULL
 	fi
 	case "$tool" in
 		'mariaunpacked')
