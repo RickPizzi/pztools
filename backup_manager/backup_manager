@@ -8,7 +8,7 @@
 
 # begin 
 
-BM_VERSION="4.10.13"
+BM_VERSION="4.10.14"
 CONFIGDIR=/etc/mariadb
 CONFIGNAME=backup_manager.cnf
 CONFIGFILE=$CONFIGDIR/$CONFIGNAME
@@ -1276,6 +1276,11 @@ fire_webhook()
 	eval $webhook_script $tool $level $status
 }
 
+flush_binlogs()
+{
+	echo "flush local binary logs" | $mysql_cli
+}
+
 perform_backup()
 {
 	echo "MariaDB Backup Manager $BM_VERSION starting"
@@ -1307,6 +1312,7 @@ perform_backup()
 		'reset-binlogs')
 			reset_binlogs=1
 			tool="binlogs"
+			flush_binlogs
 			perform_binlogs_backup;;
 		*)
 			echo "Unsupported backup tool $tool"
